@@ -1,0 +1,115 @@
+====================================================================
+Tech Shorts - Essential Series - Episode 002: Docker on Linux
+Youtube: https://www.youtube.com/playlist?list=PLVYd_r0Im1i4
+====================================================================
+-----------------------
+Update Repository
+-----------------------
+-- Add Docker's official GPG key --
+$ sudo apt update
+$ sudo apt install ca-certificates curl
+$ sudo install -m 0755 -d /etc/apt/keyrings
+$ sudo curl -fsSL https://download.docker.com/linux/debian/gpg -o /etc/apt/keyrings/docker.asc
+$ sudo chmod a+r /etc/apt/keyrings/docker.asc
+
+-- Add the repository to Apt sources --
+$ sudo tee /etc/apt/sources.list.d/docker.sources <<EOF
+	Types: deb
+	URIs: https://download.docker.com/linux/debian
+	Suites: $(. /etc/os-release && echo "$VERSION_CODENAME")
+	Components: stable
+	Architectures: $(dpkg --print-architecture)
+	Signed-By: /etc/apt/keyrings/docker.asc
+	EOF
+
+$ sudo apt update
+
+
+-----------------------
+Install Docker
+-----------------------
+-- Install Latest Version --
+$ sudo apt install docker-ce docker-ce-cli containerd.io docker-buildx-plugin docker-compose-plugin
+
+-- Check Status --
+$ sudo systemctl status docker
+
+-- Start Docker --
+$ sudo systemctl start docker
+
+
+-----------------------
+Docker on Linux
+-----------------------
+-- Stop Docker Service --
+$ sudo systemctl stop docker.service docker.socket
+
+-- Create Folder Structure --
+$ sudo mkdir /docker
+$ sudo mkdir /docker/dkr-eng
+$ sudo mkdir /docker/dkr-prj
+$ sudo mkdir /docker/dkr-vol
+
+-- Create Configuration File --
+$ sudo mkdir /etc/docker
+$ sudo nano /etc/docker/daemon.json
+{
+  "data-root": "/docker/dkr-eng"
+}
+
+-- Move Old Files to New Location --
+$ sudo rsync -aP /var/lib/docker/ /mnt/docker-data/
+
+-- Rename Old Directory --
+$ sudo mv /var/lib/docker/ /var/lib/docker-old/
+
+-- Start Services --
+$ sudo systemctl start docker.service docker.socket
+
+-- Check if Settings took Effect --
+$ docker info | grep "Docker Root Dir"
+
+
+-----------------------
+Sample Databases
+-----------------------
+-- Connect to Container --
+$ sudo docker exec -it <container_name> bash
+
+-- Update Container --
+$ apt-get update && apt-get install -y wget && rm -rf /var/lib/apt/lists/*
+
+-- employees sample database --
+# psql -h localhost -U postgres -d postgres -W
+postgres=# CREATE DATABASE employees;
+postgres=# quit
+# wget https://raw.githubusercontent.com/neondatabase/postgres-sample-dbs/main/employees.sql.gz
+# pg_restore -U postgres --no-owner --no-privileges -d employees employees.sql.gz
+
+-- netflix sample database --
+# psql -h localhost -U postgres -d postgres -W
+postgres=# CREATE DATABASE netflix;
+postgres=# quit
+# wget https://raw.githubusercontent.com/neondatabase/postgres-sample-dbs/main/netflix.sql
+# psql -d "postgres://postgres:Pass%40123%24@postgres/netflix" -f netflix.sql
+
+-- dvdrental sample database --
+# psql -h localhost -U postgres -d postgres -W
+postgres=# CREATE DATABASE dvdrental;
+postgres=# quit
+# wget https://raw.githubusercontent.com/neondatabase/postgres-sample-dbs/main/dvdrental.sql
+# psql -d "postgres://postgres:Pass%40123%24@postgres/dvdrental" -f dvdrental.sql
+
+-- lego sample database --
+# psql -h localhost -U postgres -d postgres -W
+postgres=# CREATE DATABASE lego;
+postgres=# quit
+# wget https://raw.githubusercontent.com/neondatabase/postgres-sample-dbs/main/lego.sql 
+# psql -d "postgres://postgres:Pass%40123%24@postgres/lego" -f lego.sql
+
+-- chinook sample database --
+# psql -h localhost -U postgres -d postgres -W
+postgres=# CREATE DATABASE chinook;
+postgres=# quit
+# wget https://raw.githubusercontent.com/neondatabase/postgres-sample-dbs/main/chinook.sql
+# psql -d "postgres://postgres:Pass%40123%24@postgres/chinook" -f chinook.sql

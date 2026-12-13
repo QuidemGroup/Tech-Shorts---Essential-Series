@@ -1,0 +1,29 @@
+# ====================================================================
+# Tech Shorts - Essential Series - Episode 002: Docker on Linux
+# Youtube: https://www.youtube.com/playlist?list=PLVYd_r0Im1i4
+# ====================================================================
+name: adminer01
+
+services:
+  adminer:
+    image: adminer:standalone
+    hostname: adminer
+    # restart: always
+    ports:
+      - 8080:8080
+    networks:
+      - database_nw
+    deploy:
+      restart_policy:
+        condition: on-failure
+        delay: 5s
+        max_attempts: 3
+        window: 120s
+
+networks:
+  database_nw:
+    name: database_nw
+    driver: bridge
+
+# Run FIle
+# docker compose -f adminer-v1.yaml up -d

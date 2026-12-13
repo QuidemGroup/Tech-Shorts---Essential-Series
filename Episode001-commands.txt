@@ -1,0 +1,85 @@
+====================================================================
+Tech Shorts - Essential Series - Episode 001: Docker on Windows
+Youtube: https://www.youtube.com/playlist?list=PLVYd_r0Im1i4
+====================================================================
+-----------------------
+Pre-requsites
+-----------------------
+-- Enable WSL2 Backend --
+PS> wsl --status
+PS> wsl --install
+
+-- Set to WSL2 - If Already Installed --
+PS> wsl --set-default-version 2
+
+
+-----------------------
+Install Hyper-V (Elevated PowerShell)
+-----------------------
+-- Check if Hyper-V Installed --
+PS> Get-WindowsOptionalFeature -Online -FeatureName *Hyper-V*
+
+-- Install if Not --
+PS> Enable-WindowsOptionalFeature -Online -FeatureName Microsoft-Hyper-V-Hypervisor, Microsoft-Hyper-V-Services -All
+
+
+-----------------------
+Docker for Desktop - Windows Containers
+-----------------------
+-- Download and Install --
+URL> https://docs.docker.com/desktop/
+
+-- Daemon Config File for Custom Director --
+{
+  "data-root": "D:\\Docker\\DkrEng",
+  "experimental": false
+}
+
+
+-----------------------
+Docker for Desktop - Linux Containers
+-----------------------
+-- Disk Image Location --
+D:\Docker\DkrWsl\DockerDesktopWSL
+
+
+-----------------------
+Sample Databases
+-----------------------
+-- Update Container --
+$ apt-get update && apt-get install -y wget && rm -rf /var/lib/apt/lists/*
+
+-- employees sample database --
+# psql -h localhost -U postgres -d postgres -W
+postgres=# CREATE DATABASE employees;
+postgres=# quit
+# wget https://raw.githubusercontent.com/neondatabase/postgres-sample-dbs/main/employees.sql.gz
+# pg_restore -U postgres --no-owner --no-privileges -d employees employees.sql.gz
+
+-- netflix sample database --
+# psql -h localhost -U postgres -d postgres -W
+postgres=# CREATE DATABASE netflix;
+postgres=# quit
+# wget https://raw.githubusercontent.com/neondatabase/postgres-sample-dbs/main/netflix.sql
+# psql -d "postgres://postgres:Pass%40123%24/netflix" -f netflix.sql
+
+-- dvdrental sample database --
+# psql -h localhost -U postgres -d postgres -W
+postgres=# CREATE DATABASE dvdrental;
+postgres=# quit
+# wget https://raw.githubusercontent.com/neondatabase/postgres-sample-dbs/main/dvdrental.sql
+# psql -d "postgres://postgres:Pass%40123%24@postgres/dvdrental" -f dvdrental.sql
+
+-- lego sample database --
+# psql -h localhost -U postgres -d postgres -W
+postgres=# CREATE DATABASE lego;
+postgres=# quit
+# wget https://raw.githubusercontent.com/neondatabase/postgres-sample-dbs/main/lego.sql 
+# psql -d "postgres://postgres:Pass%40123%24@postgres/lego" -f lego.sql
+
+-- chinook sample database --
+# psql -h localhost -U postgres -d postgres -W
+postgres=# CREATE DATABASE chinook;
+postgres=# quit
+# wget https://raw.githubusercontent.com/neondatabase/postgres-sample-dbs/main/chinook.sql
+# psql -d "postgres://postgres:Pass%40123%24@postgres/chinook" -f chinook.sql
